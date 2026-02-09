@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.HzClientMapper">
+
+    <resultMap type="HzClient" id="HzClientResult">
+        <id property="id" column="id" />
+        <result property="saleId" column="sale_id" />
+        <result property="pmId" column="pm_id" />
+        <result property="name" column="name" />
+        <result property="contactName" column="contact_name" />
+        <result property="contactTel" column="contact_tel" />
+        <result property="email" column="email" />
+        <result property="address" column="address" />
+        <result property="comSource" column="com_source" />
+        <result property="comIndustry" column="com_industry" />
+        <result property="number" column="number" />
+        <result property="comLevel" column="com_level" />
+        <result property="intendedProduct" column="intended_product" />
+        <result property="mark" column="mark" />
+        <result property="sort" column="sort" />
+        <result property="status" column="status" />
+        <result property="addBy" column="add_by" />
+        <result property="editBy" column="edit_by" />
+        <result property="addTime" column="add_time" />
+        <result property="editTime" column="edit_time" />
+        <result property="isDel" column="is_del" />
+        <result property="region" column="region" />
+    </resultMap>
+
+    <sql id="selectHzClientVo">
+        select id, sale_id, pm_id, name, contact_name, contact_tel, email, address,
+               com_source, com_industry, number, com_level, intended_product, mark,
+               sort, status, add_by, edit_by, add_time, edit_time, is_del, region
+        from hz_hezhi_customer
+    </sql>
+
+    <!-- 插入一条客户记录 -->
+    <insert id="insert" parameterType="HzClient" useGeneratedKeys="true" keyProperty="id">
+        insert into hz_hezhi_customer (
+        <if test="saleId != null">sale_id, </if>
+        <if test="pmId != null">pm_id, </if>
+        <if test="name != null and name != ''">name, </if>
+        <if test="contactName != null and contactName != ''">contact_name, </if>
+        <if test="contactTel != null and contactTel != ''">contact_tel, </if>
+        <if test="email != null and email != ''">emaill, </if>
+        <if test="address != null and address != ''">address, </if>
+        <if test="comSource != null">com_source, </if>
+        <if test="comIndustry != null and comIndustry != ''">com_industry, </if>
+        <if test="number != null and number != ''">number, </if>
+        <if test="comLevel != null">com_level, </if>
+        <if test="intendedProduct != null">intended_product, </if>
+        <if test="mark != null and mark != ''">mark, </if>
+        <if test="sort != null">sort, </if>
+        <if test="status != null">status, </if>
+        <if test="addBy != null">add_by, </if>
+        <if test="editBy != null">edit_by, </if>
+        <if test="addTime != null">add_time, </if>
+        <if test="editTime != null">edit_time, </if>
+        <if test="isDel != null">is_del, </if>
+        <if test="region != null">region,</if>
+        add_time
+        ) values (
+        <if test="saleId != null">#{saleId}, </if>
+        <if test="pmId != null">#{pmId}, </if>
+        <if test="name != null and name != ''">#{name}, </if>
+        <if test="contactName != null and contactName != ''">#{contactName}, </if>
+        <if test="contactTel != null and contactTel != ''">#{contactTel}, </if>
+        <if test="email != null and email != ''">#{email}, </if>
+        <if test="address != null and address != ''">#{address}, </if>
+        <if test="comSource != null">#{comSource}, </if>
+        <if test="comIndustry != null and comIndustry != ''">#{comIndustry}, </if>
+        <if test="number != null and number != ''">#{number}, </if>
+        <if test="comLevel != null">#{comLevel}, </if>
+        <if test="intendedProduct != null">#{intendedProduct}, </if>
+        <if test="mark != null and mark != ''">#{mark}, </if>
+        <if test="sort != null">#{sort}, </if>
+        <if test="status != null">#{status}, </if>
+        <if test="addBy != null">#{addBy}, </if>
+        <if test="editBy != null">#{editBy}, </if>
+        <if test="addTime != null">#{addTime}, </if>
+        <if test="editTime != null">#{editTime}, </if>
+        <if test="isDel != null">#{isDel}, </if>
+        <if test="region != null">#{region},</if>
+        sysdate()
+        )
+    </insert>
+
+    <!-- 批量插入客户记录 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into hz_hezhi_customer (
+        sale_id, pm_id, name, contact_name, contact_tel, emaill, address,
+        com_source, com_industry, number, com_level, intended_product, mark,
+        sort, status, add_by, edit_by, add_time, edit_time, is_del, region
+        ) values
+        <foreach collection="clients" item="client" index="index" separator=",">
+            (
+            #{client.saleId}, #{client.pmId}, #{client.name}, #{client.contactName},
+            #{client.contactTel}, #{client.email}, #{client.address},
+            #{client.comSource}, #{client.comIndustry}, #{client.number},
+            #{client.comLevel}, #{client.intendedProduct}, #{client.mark},
+            #{client.sort}, #{client.status}, #{client.addBy}, #{client.editBy},
+            sysdate(), #{client.editTime}, #{client.isDel}, #{client.region}
+            )
+        </foreach>
+    </insert>
+
+    <!-- 根据ID删除客户记录（逻辑删除） -->
+    <update id="deleteById" parameterType="Integer">
+        update hz_hezhi_customer
+        set is_del = 1, edit_time = sysdate()
+        where id = #{id}
+    </update>
+
+    <!-- 根据ID批量删除客户记录（逻辑删除） -->
+    <update id="batchDeleteByIds" parameterType="java.util.List">
+        update hz_hezhi_customer
+        set is_del = 1, edit_time = sysdate()
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 根据ID物理删除客户记录 -->
+    <delete id="deletePhysicalById" parameterType="Integer">
+        delete from hz_hezhi_customer where id = #{id}
+    </delete>
+
+    <!-- 根据ID批量物理删除客户记录 -->
+    <delete id="batchDeletePhysicalByIds" parameterType="java.util.List">
+        delete from hz_hezhi_customer where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 更新客户记录 -->
+    <update id="update" parameterType="HzClient">
+        update hz_hezhi_customer
+        <set>
+            <if test="saleId != null">sale_id = #{saleId}, </if>
+            <if test="pmId != null">pm_id = #{pmId}, </if>
+            <if test="name != null and name != ''">name = #{name}, </if>
+            <if test="contactName != null and contactName != ''">contact_name = #{contactName}, </if>
+            <if test="contactTel != null and contactTel != ''">contact_tel = #{contactTel}, </if>
+            <if test="email != null and email != ''">emaill = #{email}, </if>
+            <if test="address != null and address != ''">address = #{address}, </if>
+            <if test="comSource != null">com_source = #{comSource}, </if>
+            <if test="comIndustry != null and comIndustry != ''">com_industry = #{comIndustry}, </if>
+            <if test="number != null and number != ''">number = #{number}, </if>
+            <if test="comLevel != null">com_level = #{comLevel}, </if>
+            <if test="intendedProduct != null">intended_product = #{intendedProduct}, </if>
+            <if test="mark != null and mark != ''">mark = #{mark}, </if>
+            <if test="sort != null">sort = #{sort}, </if>
+            <if test="status != null">status = #{status}, </if>
+            <if test="editBy != null">edit_by = #{editBy}, </if>
+            <if test="region != null">region = #{region},</if>
+            edit_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 根据ID查询客户记录 -->
+    <select id="selectById" parameterType="Integer" resultMap="HzClientResult">
+        <include refid="selectHzClientVo"/>
+        where id = #{id} and is_del = 0
+    </select>
+
+    <!-- 根据ID批量查询客户记录 -->
+    <select id="selectByIds" parameterType="java.util.List" resultMap="HzClientResult">
+        <include refid="selectHzClientVo"/>
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and is_del = 0
+    </select>
+
+    <!-- 通用查询方法 - 根据条件查询客户记录 -->
+    <select id="selectByCondition" parameterType="HzClient" resultMap="HzClientResult">
+        <include refid="selectHzClientVo"/>
+        <where>
+            is_del = 0
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="saleId != null">
+                and sale_id = #{saleId}
+            </if>
+            <if test="pmId != null">
+                and pm_id = #{pmId}
+            </if>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="contactName != null and contactName != ''">
+                and contact_name like concat('%', #{contactName}, '%')
+            </if>
+            <if test="contactTel != null and contactTel != ''">
+                and contact_tel like concat('%', #{contactTel}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                and emaill like concat('%', #{email}, '%')
+            </if>
+            <if test="address != null and address != ''">
+                and address like concat('%', #{address}, '%')
+            </if>
+            <if test="comSource != null">
+                and com_source = #{comSource}
+            </if>
+            <if test="comIndustry != null and comIndustry != ''">
+                and com_industry like concat('%', #{comIndustry}, '%')
+            </if>
+            <if test="number != null and number != ''">
+                and number like concat('%', #{number}, '%')
+            </if>
+            <if test="comLevel != null">
+                and com_level = #{comLevel}
+            </if>
+            <if test="intendedProduct != null">
+                and intended_product = #{intendedProduct}
+            </if>
+            <if test="mark != null and mark != ''">
+                and mark like concat('%', #{mark}, '%')
+            </if>
+            <if test="sort != null">
+                and sort = #{sort}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="addBy != null">
+                and add_by = #{addBy}
+            </if>
+            <if test="editBy != null">
+                and edit_by = #{editBy}
+            </if>
+            <if test="addTime != null">
+                and add_time = #{addTime}
+            </if>
+            <if test="editTime != null">
+                and edit_time = #{editTime}
+            </if>
+            <if test="region != null">
+                and region = #{region}
+            </if>
+        </where>
+        order by sort asc, id desc
+    </select>
+
+    <!-- 统计客户总数 -->
+    <select id="countTotal" resultType="Integer">
+        select count(*) from hz_hezhi_customer where is_del = 0
+    </select>
+
+    <!-- 通用统计方法 - 根据条件统计客户数量 -->
+    <select id="countByCondition" parameterType="HzClient" resultType="Integer">
+        select count(*) from hz_hezhi_customer
+        <where>
+            is_del = 0
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="saleId != null">
+                and sale_id = #{saleId}
+            </if>
+            <if test="pmId != null">
+                and pm_id = #{pmId}
+            </if>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="contactName != null and contactName != ''">
+                and contact_name like concat('%', #{contactName}, '%')
+            </if>
+            <if test="contactTel != null and contactTel != ''">
+                and contact_tel like concat('%', #{contactTel}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                and emaill like concat('%', #{email}, '%')
+            </if>
+            <if test="address != null and address != ''">
+                and address like concat('%', #{address}, '%')
+            </if>
+            <if test="comSource != null">
+                and com_source = #{comSource}
+            </if>
+            <if test="comIndustry != null and comIndustry != ''">
+                and com_industry like concat('%', #{comIndustry}, '%')
+            </if>
+            <if test="number != null and number != ''">
+                and number like concat('%', #{number}, '%')
+            </if>
+            <if test="comLevel != null">
+                and com_level = #{comLevel}
+            </if>
+            <if test="intendedProduct != null">
+                and intended_product = #{intendedProduct}
+            </if>
+            <if test="mark != null and mark != ''">
+                and mark like concat('%', #{mark}, '%')
+            </if>
+            <if test="sort != null">
+                and sort = #{sort}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="addBy != null">
+                and add_by = #{addBy}
+            </if>
+            <if test="editBy != null">
+                and edit_by = #{editBy}
+            </if>
+            <if test="addTime != null">
+                and add_time = #{addTime}
+            </if>
+            <if test="editTime != null">
+                and edit_time = #{editTime}
+            </if>
+            <if test="region != null">
+                and region = #{region}
+            </if>
+        </where>
+    </select>
+
+    <!-- 通用分页查询方法 - 根据条件分页查询客户记录 -->
+    <select id="selectByConditionWithPage" resultMap="HzClientResult">
+        <include refid="selectHzClientVo"/>
+        <where>
+            is_del = 0
+            <if test="client.id != null">
+                and id = #{client.id}
+            </if>
+            <if test="client.saleId != null">
+                and sale_id = #{client.saleId}
+            </if>
+            <if test="client.pmId != null">
+                and pm_id = #{client.pmId}
+            </if>
+            <if test="client.name != null and client.name != ''">
+                and name like concat('%', #{client.name}, '%')
+            </if>
+            <if test="client.contactName != null and client.contactName != ''">
+                and contact_name like concat('%', #{client.contactName}, '%')
+            </if>
+            <if test="client.contactTel != null and client.contactTel != ''">
+                and contact_tel like concat('%', #{client.contactTel}, '%')
+            </if>
+            <if test="client.email != null and client.email != ''">
+                and emaill like concat('%', #{client.email}, '%')
+            </if>
+            <if test="client.address != null and client.address != ''">
+                and address like concat('%', #{client.address}, '%')
+            </if>
+            <if test="client.comSource != null">
+                and com_source = #{client.comSource}
+            </if>
+            <if test="client.comIndustry != null and client.comIndustry != ''">
+                and com_industry like concat('%', #{client.comIndustry}, '%')
+            </if>
+            <if test="client.number != null and client.number != ''">
+                and number like concat('%', #{client.number}, '%')
+            </if>
+            <if test="client.comLevel != null">
+                and com_level = #{client.comLevel}
+            </if>
+            <if test="client.intendedProduct != null">
+                and intended_product = #{client.intendedProduct}
+            </if>
+            <if test="client.mark != null and client.mark != ''">
+                and mark like concat('%', #{client.mark}, '%')
+            </if>
+            <if test="client.sort != null">
+                and sort = #{client.sort}
+            </if>
+            <if test="client.status != null">
+                and status = #{client.status}
+            </if>
+            <if test="client.addBy != null">
+                and add_by = #{client.addBy}
+            </if>
+            <if test="client.editBy != null">
+                and edit_by = #{client.editBy}
+            </if>
+            <if test="client.addTime != null">
+                and add_time = #{client.addTime}
+            </if>
+            <if test="client.editTime != null">
+                and edit_time = #{client.editTime}
+            </if>
+            <if test="client.region != null">
+                and region = #{client.region}
+            </if>
+        </where>
+        order by sort asc, id desc
+        limit #{offset}, #{limit}
+    </select>
+
+</mapper>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.HzCommonMapper">
+    <resultMap id="HzCommonMap" type="java.util.Map">
+        <!-- 公共字段，根据实际情况调整 -->
+        <result column="id" property="id" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+    <select id="countClientTotal" resultType="Integer">
+        select COUNT(id) as total_count
+       from hz_hezhi_customer where
+        <if test="role == 'admin'">
+            is_del = 0 and status = 1
+        </if>
+        <if test="role == 'sale'">
+            is_del =0 and status = 1 and sale_id = #{userId}
+        </if>
+        <if test="role == 'project'">
+            is_del =0 and status = 1 and pm_id = #{userId}
+        </if><if test="role == 'manage'">
+            is_del =0 and status = 1 and manager_id = #{userId}
+        </if>
+    </select>
+    <select id="countContractTotal" resultType="Integer">
+        select count(*) from hz_hezhi_contract where is_del = 0 and status = 1
+    </select>
+</mapper>
